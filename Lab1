@@ -1,4 +1,4 @@
-
+#lab 1 зачтено  cbe22a281e7536a4fc6455b58a38145b3cb48b4c6fb65ec9cacf99759e4c1cfd 
 from typing import Optional
 
 parse_csv = lambda: tuple(
