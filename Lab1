@@ -1,0 +1,37 @@
+
+from typing import Optional
+
+def parse_csv(data: str) -> list[dict]:
+    lines = [line.strip() for line in data.splitlines() if line.strip()]
+    headers = lines[0].split(",")
+    return [
+        dict(zip(headers, line.split(",")))
+        for line in lines[1:]
+        if len(line.split(",")) == len(headers)
+    ] if headers else []
+
+def compute_revenue(rows: list[dict]) -> float:
+    return sum(
+        float(row["quantity"]) * float(row["price"])
+        for row in rows
+    )
+
+def top_item(rows: list[dict]) -> Optional[dict]:
+    return max(
+        rows,
+        key=lambda row: float(row["quantity"]) * float(row["price"]),
+        default=None
+    )
+
+if __name__ == "__main__":
+    csv_data = """date,item,quantity,price
+2024-01-01,apple,10,1.5
+2024-01-02,banana,5,2.0
+2024-01-03,apple,7,1.5
+2024-01-04,cherry,3,10.0"""
+
+    rows = parse_csv(csv_data)
+    print("Rows:", rows)
+    print("Revenue:", compute_revenue(rows))
+    print("Top item:", top_item(rows))
+    print("Empty:", top_item([]))
