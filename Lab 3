@@ -1,0 +1,72 @@
+from enum import Enum, auto
+from dataclasses import dataclass
+from typing import TypeVar, Generic
+
+# Задача 3
+# Составная многоуровневая задача «Состояние загрузки данных»
+# Контекст: Вы разрабатываете UI-компонент, который отображает список пользователей.
+# Данные загружаются асинхронно, возможны ошибки.
+
+# Уровень 1. Создайте перечисление LoadState с состояниями:
+# LOADING, SUCCESS, ERROR.
+
+class LoadState(Enum):
+    LOADING = auto()
+    SUCCESS = auto()
+    ERROR = auto()
+
+
+# Уровень 2. Создайте тип User с полями name, age, email.
+# Используйте неизменяемый dataclass.
+
+@dataclass(frozen=True)
+class User:
+    name: str
+    age: int
+    email: str
+
+
+# Уровень 3. Реализуйте тип Result[T, E],
+# который может содержать успешный результат или ошибку.
+# Создайте функцию load_users(), возвращающую пользователей
+# или сообщение об ошибке.
+
+T = TypeVar("T")
+E = TypeVar("E")
+
+
+@dataclass(frozen=True)
+class Success(Generic[T]):
+    value: T
+
+
+@dataclass(frozen=True)
+class Failure(Generic[E]):
+    message: E
+
+
+Result = Success[T] | Failure[E]
+
+
+def load_users(users=(
+    User("Alex", 21, "alex@mail.com"),
+    User("Maria", 24, "maria@mail.com"),
+    User("Daniel", 19, "daniel@mail.com")
+)) -> Result[list[User], str]:
+    return Success(list(users)) if users else Failure(
+        "Не удалось загрузить пользователей"
+    )
+
+
+  
+print("Состояния:")
+print(LoadState.LOADING)
+print(LoadState.SUCCESS)
+print(LoadState.ERROR)
+
+
+print("\nРезультат загрузки:")
+print(load_users())
+
+print("\nПроверка пустого списка:")
+print(load_users(()))
