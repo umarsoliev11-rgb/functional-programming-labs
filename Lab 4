@@ -1,0 +1,32 @@
+from functools import partial
+
+# Задача 4. «Построитель фильтров»
+# Контекст: фильтрация списка словарей.
+
+# Уровень 1. Каррированная функция filter_by
+
+filter_by = lambda key: lambda value: lambda items: [
+    item for item in items if item.get(key) == value
+]
+
+# Уровень 2. Фильтрация по категории через partial
+
+filter_by_category = partial(
+    lambda key, value: filter_by(key)(value),
+    "category"
+)
+
+print("Товары категории fruit:")
+print(filter_by_category("fruit")([
+    {"name": "apple", "category": "fruit"},
+    {"name": "carrot", "category": "vegetable"},
+    {"name": "banana", "category": "fruit"},
+    {"name": "potato", "category": "vegetable"}
+]))
+
+# Уровень 3. Каррированная функция greater_than
+
+greater_than = lambda threshold: lambda x: x > threshold
+
+print("\nЧисла больше 5:")
+print(list(filter(greater_than(5), [2, 8, 3, 10, 5, 7, 1])))
