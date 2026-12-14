@@ -1,0 +1,84 @@
+
+from functools import reduce
+
+# Дано
+orders = [
+    {"id": 1, "total": 1500, "status": "оплачен"},
+    {"id": 2, "total": 2500, "status": "доставлен"},
+    {"id": 3, "total": 800, "status": "ожидает оплаты"},
+]
+
+
+# 1. Создание функций и класса
+
+get_total = lambda order: order["total"]
+
+find_order = lambda order_id: lambda order: order["id"] == order_id
+
+
+class OptionalBox:
+    def __init__(self, value):
+        self.value = value
+
+    def map(self, function):
+        if self.value is None:
+            return OptionalBox(None)
+        return OptionalBox(function(self.value))
+
+
+# 2. Отложенные вычисления
+
+# Уровень 1
+totals_generator = map(get_total, orders)
+
+# Уровень 3
+order_generator = filter(find_order(2), orders)
+
+missing_order_generator = filter(find_order(10), orders)
+
+
+# 3. Исполнение
+
+# Уровень 1
+print("Уровень 1. Суммы заказов:")
+
+print(
+    reduce(
+        lambda result, total: result + str(total) + "\n",
+        totals_generator,
+        ""
+    )
+)
+
+# Уровень 2
+print("Уровень 2. Работа OptionalBox:")
+
+print(OptionalBox(100).map(lambda x: x * 2).value)
+
+print(OptionalBox(None).map(lambda x: x * 2).value)
+
+# Уровень 3
+print("Уровень 3. Поиск заказа:")
+
+print(OptionalBox(next(order_generator, None)).map(
+    lambda order: order["total"]
+).value)
+
+print(OptionalBox(next(missing_order_generator, None)).map(
+    lambda order: order["total"]
+).value)
+
+# Уровень 4
+print("Уровень 4. Проверка законов функтора:")
+
+print(
+    "Закон сохранения:",
+    OptionalBox(100).map(lambda x: x).value
+    == OptionalBox(100).value
+)
+
+print(
+    "Закон композиции:",
+    OptionalBox(100).map(lambda x: x + 5).map(lambda x: x * 2).value
+    == OptionalBox(100).map(lambda x: (x + 5) * 2).value
+)
