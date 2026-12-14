@@ -3,13 +3,16 @@ from functools import partial
 # Задача 4. «Построитель фильтров»
 # Контекст: фильтрация списка словарей.
 
-# Уровень 1. Каррированная функция filter_by
+# Уровень 1. Каррированная функция filter_by.
+# Фильтрует элементы по ключу и значению.
+# Использует отложенное вычисление.
 
-filter_by = lambda key: lambda value: lambda items: [
+filter_by = lambda key: lambda value: lambda items: (
     item for item in items if item.get(key) == value
-]
+)
 
-# Уровень 2. Фильтрация по категории через partial
+# Уровень 2. Создание filter_by_category
+# с помощью functools.partial.
 
 filter_by_category = partial(
     lambda key, value: filter_by(key)(value),
@@ -17,14 +20,15 @@ filter_by_category = partial(
 )
 
 print("Товары категории fruit:")
-print(filter_by_category("fruit")([
+print(list(filter_by_category("fruit")([
     {"name": "apple", "category": "fruit"},
     {"name": "carrot", "category": "vegetable"},
     {"name": "banana", "category": "fruit"},
     {"name": "potato", "category": "vegetable"}
-]))
+])))
 
-# Уровень 3. Каррированная функция greater_than
+# Уровень 3. Каррированная функция greater_than.
+# Возвращает True, если число больше заданного порога.
 
 greater_than = lambda threshold: lambda x: x > threshold
 
