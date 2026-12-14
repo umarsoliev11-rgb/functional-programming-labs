@@ -1,4 +1,3 @@
-
 from functools import reduce
 
 # Дано
@@ -12,13 +11,11 @@ students = [
 
 # 1. Создание функций
 
-student_info = lambda student: (
-    f"Имя: {student['name']}, Оценка: {student['grade']}"
-)
+student_info = lambda key: lambda student: student[key]
 
-good_grade = lambda student: student["grade"] > 4.0
+good_grade = lambda threshold: lambda student: student["grade"] > threshold
 
-add_age = lambda result, student: (
+add_age = lambda result: lambda student: (
     result[0] + student["age"],
     result[1] + 1
 )
@@ -26,17 +23,32 @@ add_age = lambda result, student: (
 
 # 2. Отложенное вычисление
 
-info_generator = map(student_info, students)
+map_result = map(
+    lambda student: (
+        f"Имя: {student_info('name')(student)}, "
+        f"Оценка: {student_info('grade')(student)}"
+    ),
+    students
+)
 
-filtered_students = filter(good_grade, students)
+filter_result = filter(good_grade(4.0), students)
 
 
 # 3. Исполнение
 
 print("Информация о студентах:")
-print(list(info_generator))
-
-age_stats = reduce(add_age, filtered_students, (0, 0))
+print(*map_result, sep="\n")
 
 print("\nСредний возраст отобранных студентов:")
-print(age_stats[0] / age_stats[1])
+
+print(
+    reduce(
+        lambda result, student: add_age(result)(student),
+        filter_result,
+        (0, 0)
+    )[0] / reduce(
+        lambda result, student: add_age(result)(student),
+        filter(good_grade(4.0), students),
+        (0, 0)
+    )[1]
+)
