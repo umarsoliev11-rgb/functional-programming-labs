@@ -1,36 +1,44 @@
 from functools import partial
 
-# Задача 4. «Построитель фильтров»
-# Контекст: фильтрация списка словарей.
+# Лабораторная работа № 4. «Построитель фильтров»
 
-# Уровень 1. Каррированная функция filter_by.
-# Фильтрует элементы по ключу и значению.
-# Использует отложенное вычисление.
+# Уровень 1. Создание каррированной функции
 
 filter_by = lambda key: lambda value: lambda items: (
-    item for item in items if item.get(key) == value
+    item for item in items if item[key] == value
 )
 
-# Уровень 2. Создание filter_by_category
-# с помощью functools.partial.
+# Уровень 2. Создание функции через partial
 
 filter_by_category = partial(
     lambda key, value: filter_by(key)(value),
     "category"
 )
 
-print("Товары категории fruit:")
-print(list(filter_by_category("fruit")([
-    {"name": "apple", "category": "fruit"},
-    {"name": "carrot", "category": "vegetable"},
-    {"name": "banana", "category": "fruit"},
-    {"name": "potato", "category": "vegetable"}
-])))
-
-# Уровень 3. Каррированная функция greater_than.
-# Возвращает True, если число больше заданного порога.
+# Уровень 3. Создание каррированной функции
 
 greater_than = lambda threshold: lambda x: x > threshold
 
+
+filter_fruits = filter_by_category("fruit")
+over_five = greater_than(5)
+
+fruit_generator = filter_fruits((
+    {"name": "apple", "category": "fruit"},
+    {"name": "carrot", "category": "vegetable"},
+    {"name": "banana", "category": "fruit"}
+))
+
+number_generator = filter(over_five, (2, 8, 3, 10, 5, 7, 1))
+
+
+# 3. Исполнение
+
+print("Первый фрукт:")
+print(next(fruit_generator))
+
+print("\nОстальные фрукты:")
+print(list(fruit_generator))
+
 print("\nЧисла больше 5:")
-print(list(filter(greater_than(5), [2, 8, 3, 10, 5, 7, 1])))
+print(list(number_generator))
