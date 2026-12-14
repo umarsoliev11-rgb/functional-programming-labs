@@ -29,44 +29,43 @@ class OptionalBox:
 # 2. Отложенные вычисления
 
 # Уровень 1
-totals_generator = map(get_total, orders)
+map(get_total, orders)
 
 # Уровень 3
-order_generator = filter(find_order(2), orders)
-
-missing_order_generator = filter(find_order(10), orders)
+filter(find_order(2), orders)
+filter(find_order(10), orders)
 
 
 # 3. Исполнение
 
 # Уровень 1
 print("Уровень 1. Суммы заказов:")
-
 print(
     reduce(
         lambda result, total: result + str(total) + "\n",
-        totals_generator,
+        map(get_total, orders),
         ""
     )
 )
 
 # Уровень 2
 print("Уровень 2. Работа OptionalBox:")
-
 print(OptionalBox(100).map(lambda x: x * 2).value)
-
 print(OptionalBox(None).map(lambda x: x * 2).value)
 
 # Уровень 3
 print("Уровень 3. Поиск заказа:")
+print(
+    OptionalBox(
+        next(filter(find_order(2), orders), None)
+    ).map(lambda order: order["total"]).value
+)
 
-print(OptionalBox(next(order_generator, None)).map(
-    lambda order: order["total"]
-).value)
-
-print(OptionalBox(next(missing_order_generator, None)).map(
-    lambda order: order["total"]
-).value)
+print(
+    OptionalBox(
+        next(filter(find_order(10), orders), None)
+    ).map(lambda order: order["total"]).value
+)
 
 # Уровень 4
 print("Уровень 4. Проверка законов функтора:")
